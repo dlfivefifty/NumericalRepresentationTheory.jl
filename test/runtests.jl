@@ -10,6 +10,60 @@ import NumericalRepresentationTheory: gelfandbasis, canonicalprojection, singlem
     @test partitions(4) == [Partition([4]), Partition([3,1]), Partition([2,2]), Partition([2,1,1]), Partition([1,1,1,1])]
 end
 
+@testset "YoungTableau display" begin
+    t = youngtableaux(Partition([3,2]))[4]
+    @test YoungMatrix(t) == [1 2 4; 3 5 0]
+    @test sprint(show, t) == "[[1, 2, 4], [3, 5]]"
+    @test sprint(show, MIME"text/plain"(), t) ==
+        """
+        ┌───┬───┬───┐
+        │ 1 │ 2 │ 4 │
+        ├───┼───┼───┘
+        │ 3 │ 5 │
+        └───┴───┘"""
+
+    @test sprint(show, MIME"text/plain"(), only(youngtableaux(Partition([1])))) ==
+        """
+        ┌───┐
+        │ 1 │
+        └───┘"""
+
+    @test sprint(show, MIME"text/plain"(), youngtableaux(Partition([2,2]))[2]) ==
+        """
+        ┌───┬───┐
+        │ 1 │ 2 │
+        ├───┼───┤
+        │ 3 │ 4 │
+        └───┴───┘"""
+
+    # two-digit entries widen every column
+    t = youngtableaux(Partition([3,1,1,1,1,1,1,1]))[end]
+    @test sprint(show, t) == "[[1, 2, 3], [4], [5], [6], [7], [8], [9], [10]]"
+    @test sprint(show, MIME"text/plain"(), t) ==
+        """
+        ┌────┬────┬────┐
+        │  1 │  2 │  3 │
+        ├────┼────┴────┘
+        │  4 │
+        ├────┤
+        │  5 │
+        ├────┤
+        │  6 │
+        ├────┤
+        │  7 │
+        ├────┤
+        │  8 │
+        ├────┤
+        │  9 │
+        ├────┤
+        │ 10 │
+        └────┘"""
+
+    # vectors of tableaux use the compact form
+    @test sprint(show, MIME"text/plain"(), youngtableaux(Partition([2,1]))) ==
+        "2-element Vector{YoungTableau}:\n [[1, 3], [2]]\n [[1, 2], [3]]"
+end
+
 @testset "Representations" begin
     σ = Partition([3,3,2,1])
     @test length(youngtableaux(σ)) == hooklength(σ)

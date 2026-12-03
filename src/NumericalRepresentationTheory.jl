@@ -175,6 +175,47 @@ function YoungMatrix(Yt::YoungTableau)
 	Y
 end
 
+# the entries of each row of the tableau
+function tableaurows(Yt::YoungTableau)
+	Y = YoungMatrix(Yt)
+	σ = Yt.partitions[end]
+	[Y.data[k, 1:σ[k]] for k = 1:length(σ)]
+end
+
+# compact single-line form, e.g. used when displaying a vector of tableaux
+show(io::IO, Yt::YoungTableau) = print(io, tableaurows(Yt))
+
+# border between a row of length a and the row of length b below it (b == 0 for the bottom border)
+function _tableauborder(io::IO, a, b, bar)
+	for j = 0:a
+		j > 0 && print(io, bar)
+		print(io, j == 0 ? (b > 0 ? '├' : '└') :
+		          j == a ? (b == a ? '┤' : '┘') :
+		          j ≤ b  ? '┼' : '┴')
+	end
+end
+
+# draw the tableau in English notation, e.g.
+# ┌───┬───┬───┐
+# │ 1 │ 2 │ 4 │
+# ├───┼───┼───┘
+# │ 3 │ 5 │
+# └───┴───┘
+function show(io::IO, ::MIME"text/plain", Yt::YoungTableau)
+	rows = tableaurows(Yt)
+	w = ndigits(length(Yt.partitions)) # width of the largest entry
+	bar = "─"^(w+2)
+	print(io, '┌', join(fill(bar, length(rows[1])), '┬'), '┐')
+	for k = 1:length(rows)
+		print(io, "\n│")
+		for x in rows[k]
+			print(io, ' ', lpad(x, w), " │")
+		end
+		println(io)
+		_tableauborder(io, length(rows[k]), k < length(rows) ? length(rows[k+1]) : 0, bar)
+	end
+end
+
 function lowerpartitions(σ)
 	p = Partition[]
 	n = length(σ)
