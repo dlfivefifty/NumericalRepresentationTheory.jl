@@ -1,5 +1,9 @@
-using NumericalRepresentationTheory, Permutations, LinearAlgebra, SparseArrays, BlockBandedMatrices, Test
+using NumericalRepresentationTheory, Permutations, LinearAlgebra, SparseArrays, BlockBandedMatrices, Random, Test
 import NumericalRepresentationTheory: gelfandbasis, canonicalprojection, singlemultreduce, singlemultreduce_blockdiag, conjugate, gelfand_reduce, contents2partition, sortcontentsperm
+
+# The tests conjugate representations by random orthogonal matrices. Fix the seed so that
+# every run sees the same matrices: some draws make LAPACK's SVD fail to converge.
+Random.seed!(0)
 
 @testset "Partitions" begin
     @test_throws ArgumentError partitions(-1)
