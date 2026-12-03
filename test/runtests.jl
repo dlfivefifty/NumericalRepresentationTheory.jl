@@ -23,6 +23,26 @@ end
     end
 end
 
+@testset "contentvector" begin
+    @test contentvector(YoungTableau([[1, 3, 4], [2]])) == [0, -1, 1, 2]
+    @test contentvector(YoungTableau([[1, 2, 5], [3, 4], [6]])) == [0, 1, -1, 0, 2, -2]
+    @test contentvector(YoungTableau([[1, 2, 3]])) == [0, 1, 2]
+    @test contentvector(YoungTableau([[1], [2], [3]])) == [0, -1, -2]
+    for n = 1:6, σ in partitions(n)
+        ts = youngtableaux(σ)
+        cs = contentvector.(ts)
+        @test all(c -> contents2partition(c) == σ, cs)
+        @test allunique(cs)
+        if n > 1
+            # Young–Jucys–Murphy elements are diagonal in Young's orthogonal form
+            X = gelfandbasis(Matrix.(Representation(σ).generators))
+            for k = 1:n-1
+                @test X[k] ≈ Diagonal([c[k+1] for c in cs]) atol=1E-12
+            end
+        end
+    end
+end
+
 @testset "YoungTableau display" begin
     t = youngtableaux(Partition([3,2]))[4]
     @test YoungMatrix(t) == [1 2 4; 3 5 0]
