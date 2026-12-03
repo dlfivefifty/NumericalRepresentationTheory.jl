@@ -1,7 +1,7 @@
 module NumericalRepresentationTheory
 using Base, LinearAlgebra, Permutations, SparseArrays, BlockBandedMatrices, BlockArrays, FillArrays
 import Base: getindex, size, setindex!, maximum, Int, length,
-                ==, isless, copy, kron, hash, first, show, lastindex, |, Integer, BigInt
+                ==, isless, copy, kron, hash, first, show, lastindex, |, Integer, BigInt, front
 
 import LinearAlgebra: adjoint, transpose, eigen
 import SparseArrays: blockdiag, AbstractSparseMatrixCSC
@@ -177,6 +177,8 @@ function YoungTableau(rows::AbstractVector{<:AbstractVector{<:Integer}})
     end
     YoungTableau(chain)
 end
+
+front(Y::YoungTableau) = YoungTableau(Y.partitions[1:end-1])
 
 function isless(a::YoungTableau, b::YoungTableau)
     if length(a.partitions) ≠ length(b.partitions)
