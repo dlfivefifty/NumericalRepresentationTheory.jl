@@ -10,6 +10,19 @@ import NumericalRepresentationTheory: gelfandbasis, canonicalprojection, singlem
     @test partitions(4) == [Partition([4]), Partition([3,1]), Partition([2,2]), Partition([2,1,1]), Partition([1,1,1,1])]
 end
 
+@testset "YoungTableau from rows" begin
+    t = YoungTableau([[1, 3, 4, 5], [2]])
+    @test t.partitions == [Partition(1), Partition(1,1), Partition(2,1), Partition(3,1), Partition(4,1)]
+    for shape in partitions(5), t in youngtableaux(shape)
+        rows = NumericalRepresentationTheory.tableaurows(t)
+        @test YoungTableau(rows).partitions == t.partitions
+    end
+    for rows in (Vector{Int}[], [Int[]], [[1, 2], [2]], [[1, 3]], [[0]],
+                 [[2, 1]], [[2], [1]], [[1], [2, 3]])
+        @test_throws ArgumentError YoungTableau(rows)
+    end
+end
+
 @testset "YoungTableau display" begin
     t = youngtableaux(Partition([3,2]))[4]
     @test YoungMatrix(t) == [1 2 4; 3 5 0]
