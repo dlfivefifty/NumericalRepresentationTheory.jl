@@ -144,6 +144,40 @@ struct YoungTableau
 	partitions::Vector{Partition}
 end
 
+"""
+    YoungTableau(rows::AbstractVector{<:AbstractVector{<:Integer}})
+
+Construct a standard Young tableau from its rows, listed from top to bottom.
+The entries must be exactly `1:n` and increase along rows and down columns.
+For example, `YoungTableau([[1, 3, 4, 5], [2]])` has shape `Partition(4, 1)`.
+"""
+function YoungTableau(rows::AbstractVector{<:AbstractVector{<:Integer}})
+    isempty(rows) && throw(ArgumentError("a tableau must have at least one row"))
+    rowof = zeros(Int, sum(length, rows))
+    for (i, row) in enumerate(rows)
+        isempty(row) && throw(ArgumentError("tableau rows must be nonempty"))
+        issorted(row) || throw(ArgumentError("entries must increase along rows"))
+        for k in row
+            1 ≤ k ≤ length(rowof) && iszero(rowof[Int(k)]) ||
+                throw(ArgumentError("tableau entries must be a permutation of 1:$(length(rowof))"))
+            rowof[Int(k)] = i
+        end
+    end
+
+    # The first k entries must form a partition at every step.
+    widths = zeros(Int, length(rows))
+    height = 0
+    chain = Partition[]
+    for i in rowof
+        widths[i] += 1
+        i > 1 && widths[i] > widths[i-1] &&
+            throw(ArgumentError("each cell below the first row must have a smaller entry above it"))
+        height = max(height, i)
+        push!(chain, Partition(widths[1:height]))
+    end
+    YoungTableau(chain)
+end
+
 function isless(a::YoungTableau, b::YoungTableau)
     if length(a.partitions) ≠ length(b.partitions)
         return length(a.partitions) < length(b.partitions)
