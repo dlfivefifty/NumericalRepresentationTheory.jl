@@ -1,7 +1,7 @@
 module NumericalRepresentationTheory
 using Base, LinearAlgebra, Permutations, SparseArrays, BlockBandedMatrices, BlockArrays, FillArrays
 import Base: getindex, size, setindex!, maximum, Int, length,
-                ==, isless, copy, kron, hash, first, show, lastindex, |, Integer, BigInt
+                ==, isless, copy, kron, hash, first, show, lastindex, |, Integer, BigInt, front
 
 import LinearAlgebra: adjoint, transpose, eigen
 import SparseArrays: blockdiag, AbstractSparseMatrixCSC
@@ -11,7 +11,7 @@ import SparseArrays: blockdiag, AbstractSparseMatrixCSC
 
 export Partition, YoungMatrix, partitions, youngtableaux, YoungTableau, ⊗, ⊕,
         Representation, multiplicities, generators, standardrepresentation, randpartition,
-        blockdiagonalize, hooklength, changeofbasis
+        blockdiagonalize, hooklength, changeofbasis, contentvector
 
 
 # utility function
@@ -178,6 +178,8 @@ function YoungTableau(rows::AbstractVector{<:AbstractVector{<:Integer}})
     YoungTableau(chain)
 end
 
+front(Y::YoungTableau) = YoungTableau(Y.partitions[1:end-1])
+
 function isless(a::YoungTableau, b::YoungTableau)
     if length(a.partitions) ≠ length(b.partitions)
         return length(a.partitions) < length(b.partitions)
@@ -214,6 +216,23 @@ function tableaurows(Yt::YoungTableau)
 	Y = YoungMatrix(Yt)
 	σ = Yt.partitions[end]
 	[Y.data[k, 1:σ[k]] for k = 1:length(σ)]
+end
+
+"""
+    contentvector(Yt::YoungTableau)
+
+Return the content vector of `Yt`. Entry `k` is `j - i`, where the cell in row `i` and column `j`
+contains `k`, so entry `1` is always zero. Entry `k` is the eigenvalue of the Young–Jucys–Murphy element
+`(1,k) + (2,k) + … + (k-1,k)` on the basis vector of `Yt` in Young's orthogonal form.
+For example, `contentvector(YoungTableau([[1, 3, 4], [2]]))` returns `[0, -1, 1, 2]`.
+"""
+function contentvector(Yt::YoungTableau)
+    Y = YoungMatrix(Yt)
+    c = Vector{Int}(undef, length(Yt.partitions))
+    for i in axes(Y, 1), j in 1:Y.rows[i]
+        c[Y[i, j]] = j - i
+    end
+    c
 end
 
 # compact single-line form, e.g. used when displaying a vector of tableaux

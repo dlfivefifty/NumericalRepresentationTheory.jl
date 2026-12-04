@@ -1,5 +1,9 @@
-using NumericalRepresentationTheory, Permutations, LinearAlgebra, SparseArrays, BlockBandedMatrices, Test
+using NumericalRepresentationTheory, Permutations, LinearAlgebra, SparseArrays, BlockBandedMatrices, Random, Test
 import NumericalRepresentationTheory: gelfandbasis, canonicalprojection, singlemultreduce, singlemultreduce_blockdiag, conjugate, gelfand_reduce, contents2partition, sortcontentsperm
+
+# The tests conjugate representations by random orthogonal matrices. Fix the seed so that
+# every run sees the same matrices: some draws make LAPACK's SVD fail to converge.
+Random.seed!(0)
 
 @testset "Partitions" begin
     @test_throws ArgumentError partitions(-1)
@@ -20,6 +24,29 @@ end
     for rows in (Vector{Int}[], [Int[]], [[1, 2], [2]], [[1, 3]], [[0]],
                  [[2, 1]], [[2], [1]], [[1], [2, 3]])
         @test_throws ArgumentError YoungTableau(rows)
+    end
+    # front removes the largest entry
+    @test Base.front(YoungTableau([[1, 3, 4], [2]])).partitions == YoungTableau([[1, 3], [2]]).partitions
+    @test Base.front(YoungTableau([[1, 2], [3]])).partitions == YoungTableau([[1, 2]]).partitions
+end
+
+@testset "contentvector" begin
+    @test contentvector(YoungTableau([[1, 3, 4], [2]])) == [0, -1, 1, 2]
+    @test contentvector(YoungTableau([[1, 2, 5], [3, 4], [6]])) == [0, 1, -1, 0, 2, -2]
+    @test contentvector(YoungTableau([[1, 2, 3]])) == [0, 1, 2]
+    @test contentvector(YoungTableau([[1], [2], [3]])) == [0, -1, -2]
+    for n = 1:6, σ in partitions(n)
+        ts = youngtableaux(σ)
+        cs = contentvector.(ts)
+        @test all(c -> contents2partition(c) == σ, cs)
+        @test allunique(cs)
+        if n > 1
+            # Young–Jucys–Murphy elements are diagonal in Young's orthogonal form
+            X = gelfandbasis(Matrix.(Representation(σ).generators))
+            for k = 1:n-1
+                @test X[k] ≈ Diagonal([c[k+1] for c in cs]) atol=1E-12
+            end
+        end
     end
 end
 
