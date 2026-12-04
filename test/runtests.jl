@@ -25,6 +25,9 @@ end
                  [[2, 1]], [[2], [1]], [[1], [2, 3]])
         @test_throws ArgumentError YoungTableau(rows)
     end
+    # front removes the largest entry
+    @test Base.front(YoungTableau([[1, 3, 4], [2]])).partitions == YoungTableau([[1, 3], [2]]).partitions
+    @test Base.front(YoungTableau([[1, 2], [3]])).partitions == YoungTableau([[1, 2]]).partitions
 end
 
 @testset "contentvector" begin
